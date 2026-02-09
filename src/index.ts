@@ -86,9 +86,18 @@ class DifyMcpServer {
   }
 
   private setupToolHandlers() {
-    // ListToolsRequestSchema ハンドラーは不要です。
-    // MCPサーバーは capabilities に設定されたツールを自動的に公開します。
+    // ListToolsRequestSchema handler
+    this.server.setRequestHandler(ListToolsRequestSchema, async () => {
+      return {
+        tools: tools.map(tool => ({
+          name: tool.name,
+          description: tool.description,
+          inputSchema: tool.parameters
+        }))
+      };
+    });
 
+    // CallToolRequestSchema handler
     this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
       try {
         let response;
